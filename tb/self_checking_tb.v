@@ -1,7 +1,7 @@
 /*
  * Copyright (c) 2026 NVIDIA / Simulated ASIC IP
  * Module: self_checking_tb
- * Description: Automated testbench for UART Controller
+ * Description: Automated testbench for UART Controller using SV Assertions
  */
 `timescale 1ns / 1ps
 
@@ -16,27 +16,27 @@ module self_checking_tb;
     parameter STOP_BITS  = 1;
     
     // Testbench Signals
-    reg  clk;
-    reg  rst_n;
+    logic clk;
+    logic rst_n;
     
     // TX Interfaces
-    reg  tx_start;
-    reg  [DATA_WIDTH-1:0] tx_data;
-    wire tx_busy;
-    wire tx_done;
+    logic tx_start;
+    logic [DATA_WIDTH-1:0] tx_data;
+    logic tx_busy;
+    logic tx_done;
     
     // RX Interfaces
-    wire [DATA_WIDTH-1:0] rx_data;
-    wire rx_done;
-    wire rx_busy;
+    logic [DATA_WIDTH-1:0] rx_data;
+    logic rx_done;
+    logic rx_busy;
     
     // Serial Line
-    wire serial_line;
+    logic serial_line;
     
     // Errors
-    wire err_frame;
-    wire err_parity;
-    wire err_overrun;
+    logic err_frame;
+    logic err_parity;
+    logic err_overrun;
 
     // DUT
     uart_top #(
@@ -66,6 +66,19 @@ module self_checking_tb;
     // Clock Generation
     initial clk = 0;
     always #5 clk = ~clk;
+
+    // SystemVerilog Assertions
+    property p_tx_busy_assertion;
+        @(posedge clk) disable iff (!rst_n)
+        $rose(tx_start) |=> tx_busy;
+    endproperty
+    assert property(p_tx_busy_assertion) else $error("TX failed to assert busy");
+
+    property p_no_simultaneous_done;
+        @(posedge clk) disable iff (!rst_n)
+        not (tx_done && rx_done && tx_start);
+    endproperty
+    assert property(p_no_simultaneous_done) else $warning("TX and RX done simultaneously during start");
 
     // Test sequence
     integer errors = 0;
