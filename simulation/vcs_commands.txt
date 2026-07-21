@@ -1,0 +1,3 @@
+# VCS Compilation and Simulation Commands
+vcs -sverilog -debug_access+all +lint=TFIPC-L ../rtl/*.v ../tb/self_checking_tb.v -o simv
+./simv -gui &

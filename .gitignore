@@ -1,0 +1,10 @@
+*.log
+*.jou
+*.vcd
+*.fsdb
+simv
+simv.daidir/
+csrc/
+INCA_libs/
+*.ddc
+*.svf

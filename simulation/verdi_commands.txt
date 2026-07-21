@@ -1,0 +1,2 @@
+# Verdi Debugging
+verdi -ssf uart_waves.fsdb &
