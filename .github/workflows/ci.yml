@@ -1,0 +1,29 @@
+name: Verilog RTL CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  rtl-compile-check:
+    name: Icarus Verilog Compile & Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+
+      - name: Compile Verilog-2001 RTL modules
+        run: iverilog -g2005 -Wall -tnull rtl/baud_generator.v rtl/uart_tx.v rtl/uart_rx.v rtl/uart_top.v
+
+      - name: Compile testbench placeholders with RTL
+        run: |
+          iverilog -g2005 -Wall -tnull rtl/baud_generator.v rtl/uart_tx.v rtl/uart_rx.v rtl/uart_top.v tb/uart_tb.v
+          iverilog -g2005 -Wall -tnull rtl/baud_generator.v rtl/uart_tx.v rtl/uart_rx.v rtl/uart_top.v tb/random_tb.v
