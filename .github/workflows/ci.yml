@@ -2,7 +2,7 @@ name: Verilog RTL CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "chore/*"]
   pull_request:
     branches: [main]
 
